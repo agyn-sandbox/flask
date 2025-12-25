@@ -5,6 +5,23 @@ from werkzeug.http import parse_cache_control_header
 import flask
 
 
+def test_blueprint_requires_non_empty_name():
+    with pytest.raises(ValueError, match="'name' must be a non-empty string."):
+        flask.Blueprint("", __name__)
+
+
+@pytest.mark.parametrize("invalid_name", ["", "   ", "\n", None])
+def test_blueprint_rejects_invalid_names(invalid_name):
+    with pytest.raises(ValueError, match="'name' must be a non-empty string."):
+        flask.Blueprint(invalid_name, __name__)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("valid_name", ["blueprint", "auth", "user_profile"])
+def test_blueprint_accepts_valid_names(valid_name):
+    bp = flask.Blueprint(valid_name, __name__)
+    assert bp.name == valid_name
+
+
 def test_blueprint_specific_error_handling(app, client):
     frontend = flask.Blueprint("frontend", __name__)
     backend = flask.Blueprint("backend", __name__)
