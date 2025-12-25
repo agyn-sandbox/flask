@@ -130,7 +130,8 @@ class Blueprint(Scaffold):
 
     See :doc:`/blueprints` for more information.
 
-    :param name: The name of the blueprint. Will be prepended to each
+    :param name: The name of the blueprint. Must be a non-empty
+        string without ``.`` characters. Will be prepended to each
         endpoint name.
     :param import_name: The name of the blueprint package, usually
         ``__name__``. This helps locate the ``root_path`` for the
@@ -189,6 +190,9 @@ class Blueprint(Scaffold):
             template_folder=template_folder,
             root_path=root_path,
         )
+
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("'name' must be a non-empty string.")
 
         if "." in name:
             raise ValueError("'name' may not contain a dot '.' character.")
